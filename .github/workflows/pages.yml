@@ -1,0 +1,53 @@
+name: Deploy guest site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout guest site (ye repo)
+        uses: actions/checkout@v4
+      - name: Checkout SwiftPOS Pro (guest code ka source)
+        uses: actions/checkout@v4
+        with:
+          repository: jackbhai/swiftpos-pro
+          path: vendor/swiftpos-pro
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install + build
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: POS-code parakh (bundle me POS screen/route nahi hona chahiye)
+        run: |
+          if grep -rE "AppShell|#/dashboard|#/settings" dist/assets/*.js; then
+            echo "POS code bundle me mila — deploy roka"; exit 1
+          fi
+          echo "Parakh saaf: koi POS screen/route nahi"
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

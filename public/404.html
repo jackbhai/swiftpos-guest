@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Menu</title>
+    <script>
+      /* GitHub Pages par path-wala guest link (/<slug>/table-6?cfg=…)
+       * seedha file nahi hota — Pages 404 par yahi page deta hai.
+       * Kaam: path ko query roop me badal kar asal site par bhej do:
+       *   /swiftpos-guest/zaffraan-dilli/table-6?cfg=X
+       *     → /swiftpos-guest/?s=zaffraan-dilli&t=Table%206&cfg=X
+       * Pehla path hissa repo ka naam hai (project site) — use chhod
+       * kar baaki slug + table hai. cfg/s/m pehle se query me hon to
+       * veaisa hi rehne do. */
+      (function () {
+        var parts = location.pathname.split('/').filter(Boolean);
+        var q = new URLSearchParams(location.search);
+        // parts[0] = repo naam (project pages) — asal slug uske baad.
+        var rest = parts.slice(1);
+        if (rest.length && !q.get('s') && !q.get('cfg') && !q.get('m')) {
+          q.set('s', decodeURIComponent(rest[0]));
+          if (rest[1]) {
+            var t = decodeURIComponent(rest[1]).replace(/-/g, ' ');
+            q.set('t', t.charAt(0).toUpperCase() + t.slice(1));
+          }
+        }
+        var base = '/' + (parts[0] || '') + '/';
+        location.replace(base + '?' + q.toString());
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
